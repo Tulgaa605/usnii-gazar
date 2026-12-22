@@ -5,7 +5,12 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const username = String(body.username || "");
   const password = String(body.password || "");
-  const admin = await getAdmin();
+  let admin;
+  try {
+    admin = await getAdmin();
+  } catch {
+    return NextResponse.json({ ok: false, error: "Өгөгдлийн санд холбогдож чадсангүй." }, { status: 503 });
+  }
   if (username !== admin.username || !checkPassword(password, admin.salt, admin.hash)) {
     return NextResponse.json({ ok: false, error: "Нэвтрэх нэр эсвэл нууц үг буруу байна." }, { status: 401 });
   }

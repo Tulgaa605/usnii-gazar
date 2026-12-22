@@ -10,16 +10,35 @@ if (!/^[A-Za-z0-9_]+$/.test(database)) {
 let pool: Pool | null = null;
 let ready: Promise<void> | null = null;
 
+function hostName() {
+  return process.env.MYSQL_HOST || "127.0.0.1";
+}
+
+function isLocalHost(host: string) {
+  return host === "localhost" || host === "127.0.0.1" || host === "::1";
+}
+
+function sslOption() {
+  const flag = (process.env.MYSQL_SSL || "").toLowerCase();
+  if (flag === "0" || flag === "false") return undefined;
+  if (flag === "1" || flag === "true" || !isLocalHost(hostName())) {
+    return { rejectUnauthorized: process.env.MYSQL_SSL_REJECT_UNAUTHORIZED !== "false" };
+  }
+  return undefined;
+}
+
 function config(withDatabase: boolean) {
   return {
-    host: process.env.MYSQL_HOST || "127.0.0.1",
+    host: hostName(),
     port: Number(process.env.MYSQL_PORT || 3306),
     user: process.env.MYSQL_USER || "root",
     password: process.env.MYSQL_PASSWORD || "",
     database: withDatabase ? database : undefined,
     charset: "utf8mb4",
     waitForConnections: true,
-    connectionLimit: 8,
+    connectionLimit: 4,
+    connectTimeout: 8000,
+    ssl: sslOption(),
   };
 }
 
@@ -158,11 +177,25 @@ async function createDatabase() {
   }
 }
 
+async function createTables() {
+  for (const sql of schema) await exec(sql);
+}
+
+function isMissingDatabase(error: unknown) {
+  return Boolean(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "ER_BAD_DB_ERROR");
+}
+
 export async function ensureDb() {
   if (!ready) {
     ready = (async () => {
-      await createDatabase();
-      for (const sql of schema) await exec(sql);
+      try {
+        await createTables();
+      } catch (error) {
+        if (!isMissingDatabase(error)) throw error;
+        await createDatabase();
+        pool = null;
+        await createTables();
+      }
     })().catch((error) => {
       ready = null;
       pool = null;

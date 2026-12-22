@@ -189,7 +189,14 @@ async function ensureSite() {
   return data;
 }
 
-export const getSite = cache(async (): Promise<SiteData> => ensureSite());
+export const getSite = cache(async (): Promise<SiteData> => {
+  try {
+    return await ensureSite();
+  } catch (error) {
+    console.error("MySQL уншиж чадсангүй, үндсэн агуулгыг харуулна.", error);
+    return structuredClone(seed);
+  }
+});
 
 export async function saveSite(data: SiteData) {
   if (!isSite(data)) throw new Error("Өгөгдлийн бүтэц дутуу");

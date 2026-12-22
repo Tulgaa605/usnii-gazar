@@ -17,7 +17,11 @@ export async function POST(req: Request) {
   if (name.length < 2 || name.length > 80) return NextResponse.json({ error: "Нэрээ оруулна уу." }, { status: 400 });
   if (!email.includes("@") || email.length > 120) return NextResponse.json({ error: "И-мэйл буруу байна." }, { status: 400 });
   if (text.length < 5 || text.length > 4000) return NextResponse.json({ error: "Зурвасаа бичнэ үү." }, { status: 400 });
-  await addMessage({ id: uid("msg"), name, email, topic: topic.slice(0, 80), body: text, createdAt: new Date().toISOString() });
+  try {
+    await addMessage({ id: uid("msg"), name, email, topic: topic.slice(0, 80), body: text, createdAt: new Date().toISOString() });
+  } catch {
+    return NextResponse.json({ error: "Зурвас хадгалж чадсангүй. Дараа дахин оролдоно уу." }, { status: 503 });
+  }
   return NextResponse.json({ ok: true });
 }
 
