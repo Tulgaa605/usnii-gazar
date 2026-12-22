@@ -8,12 +8,12 @@ export async function POST(req: Request) {
   const current = String(body.current || "");
   const next = String(body.next || "");
   if (next.length < 6) return NextResponse.json({ error: "Шинэ нууц үг хамгийн багадаа 6 тэмдэгт байна." }, { status: 400 });
-  const admin = getAdmin();
+  const admin = await getAdmin();
   if (!checkPassword(current, admin.salt, admin.hash)) {
     return NextResponse.json({ error: "Одоогийн нууц үг буруу байна." }, { status: 400 });
   }
   const salt = crypto.randomBytes(16).toString("hex");
   const hash = crypto.scryptSync(next, salt, 32).toString("hex");
-  saveAdmin({ username: admin.username, salt, hash });
+  await saveAdmin({ username: admin.username, salt, hash });
   return NextResponse.json({ ok: true, message: "Нууц үг солигдлоо." });
 }

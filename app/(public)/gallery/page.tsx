@@ -5,7 +5,8 @@ import { getSite } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Зургийн цомог" };
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const site = await getSite();
   return (
     <>
       <section className="page-hero">
@@ -18,7 +19,7 @@ export default function GalleryPage() {
       </section>
       <section className="section">
         <div className="wrap">
-          <GalleryGrid images={getSite().gallery} />
+          <GalleryGrid images={site.gallery} />
         </div>
       </section>
     </>

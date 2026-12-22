@@ -5,7 +5,8 @@ import { getSite } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Мэдээ" };
 
-export default function NewsPage() {
+export default async function NewsPage() {
+  const site = await getSite();
   return (
     <>
       <section className="page-hero">
@@ -18,7 +19,7 @@ export default function NewsPage() {
       </section>
       <section className="section">
         <div className="wrap">
-          <NewsBrowser items={getSite().news} />
+          <NewsBrowser items={site.news} />
         </div>
       </section>
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import type { MenuItem, MenuLink, Settings } from "@/lib/types";
@@ -26,8 +26,23 @@ function visibleKids(item: MenuLink) {
   return (item.children ?? []).filter((child) => child.visible);
 }
 
+function fitDropdowns(root: HTMLElement | null) {
+  if (!root || window.innerWidth <= 1360) return;
+  root.querySelectorAll<HTMLElement>(".dropdown").forEach((menu) => {
+    const rect = menu.getBoundingClientRect();
+    if (rect.width < 8) return;
+    if (!menu.classList.contains("flip") && rect.right > window.innerWidth - 8) {
+      menu.classList.add("flip");
+    }
+    if (menu.classList.contains("flip") && menu.getBoundingClientRect().left < 8) {
+      menu.classList.remove("flip");
+    }
+  });
+}
+
 export function Header({ menus, settings }: { menus: MenuItem[]; settings: Settings }) {
   const path = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
@@ -37,6 +52,22 @@ export function Header({ menus, settings }: { menus: MenuItem[]; settings: Setti
     setOpen(false);
     setOpened([]);
   }, [path]);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const fit = () => fitDropdowns(header);
+    const onMove = () => requestAnimationFrame(fit);
+    fit();
+    header.addEventListener("mouseover", onMove);
+    header.addEventListener("focusin", onMove);
+    window.addEventListener("resize", fit);
+    return () => {
+      header.removeEventListener("mouseover", onMove);
+      header.removeEventListener("focusin", onMove);
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -70,7 +101,7 @@ export function Header({ menus, settings }: { menus: MenuItem[]; settings: Setti
   });
 
   return (
-    <header className={`header ${open ? "open" : ""}`}>
+    <header ref={headerRef} className={`header ${open ? "open" : ""}`}>
       <div className="progress" style={{ width: `${progress * 100}%` }} />
       <div className="wrap header-inner">
         <Link href="/" aria-label="Нүүр хуудас">

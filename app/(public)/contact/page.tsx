@@ -5,8 +5,8 @@ import { getSite } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Холбоо барих" };
 
-export default function ContactPage() {
-  const { settings } = getSite();
+export default async function ContactPage() {
+  const { settings } = await getSite();
   const lat = Number(settings.latitude) || 47.916;
   const lng = Number(settings.longitude) || 106.885;
   const bbox = `${lng - 0.04}%2C${lat - 0.025}%2C${lng + 0.04}%2C${lat + 0.025}`;

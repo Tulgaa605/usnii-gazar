@@ -6,8 +6,8 @@ import { getSite } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Сул орон тоо" };
 
-export default function VacanciesPage() {
-  const items = [...getSite().vacancies].sort((a, b) => Number(a.status === "closed") - Number(b.status === "closed"));
+export default async function VacanciesPage() {
+  const items = [...(await getSite()).vacancies].sort((a, b) => Number(a.status === "closed") - Number(b.status === "closed"));
   return (
     <>
       <section className="page-hero">

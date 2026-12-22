@@ -7,7 +7,7 @@ const sans = Manrope({ subsets: ["cyrillic", "latin"], variable: "--font-sans" }
 const serif = Source_Serif_4({ subsets: ["cyrillic", "latin"], variable: "--font-serif" });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const site = getSite();
+  const site = await getSite();
   return {
     title: { default: site.settings.siteName, template: `%s · ${site.settings.siteName}` },
     description: site.settings.aboutShort,

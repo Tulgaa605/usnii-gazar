@@ -9,12 +9,12 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return { title: getSite().news.find((item) => item.slug === slug)?.title ?? "Мэдээ" };
+  return { title: (await getSite()).news.find((item) => item.slug === slug)?.title ?? "Мэдээ" };
 }
 
 export default async function NewsArticle({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const site = getSite();
+  const site = await getSite();
   const item = site.news.find((row) => row.slug === slug);
   if (!item) notFound();
   const more = site.news.filter((row) => row.id !== item.id).slice(0, 3);

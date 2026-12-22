@@ -9,13 +9,13 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const basin = getSite().basins.find((item) => item.slug === slug);
+  const basin = (await getSite()).basins.find((item) => item.slug === slug);
   return { title: basin?.title ?? "Сав газар" };
 }
 
 export default async function BasinPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const site = getSite();
+  const site = await getSite();
   const basin = site.basins.find((item) => item.slug === slug);
   if (!basin) notFound();
   const others = site.basins.filter((item) => item.region === basin.region && item.id !== basin.id).slice(0, 3);

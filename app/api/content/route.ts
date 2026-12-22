@@ -5,7 +5,7 @@ import type { SiteData } from "@/lib/types";
 
 export async function GET() {
   if (!(await isAuthed())) return NextResponse.json({ error: "Нэвтрээгүй байна." }, { status: 401 });
-  return NextResponse.json(getSite());
+  return NextResponse.json(await getSite());
 }
 
 export async function PUT(req: Request) {
@@ -15,7 +15,7 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: "Өгөгдлийн бүтэц дутуу." }, { status: 400 });
   }
   try {
-    saveSite(data);
+    await saveSite(data);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Хадгалж чадсангүй.";
     return NextResponse.json({ error: message }, { status: 400 });

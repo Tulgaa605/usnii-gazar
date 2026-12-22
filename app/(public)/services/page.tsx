@@ -5,8 +5,8 @@ import { getSite } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Үйлчилгээ" };
 
-export default function ServicesPage() {
-  const services = getSite().services;
+export default async function ServicesPage() {
+  const services = (await getSite()).services;
   return (
     <>
       <section className="page-hero">

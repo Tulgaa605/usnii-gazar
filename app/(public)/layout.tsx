@@ -6,8 +6,8 @@ import { getSite } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
-  const site = getSite();
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const site = await getSite();
   return (
     <>
       <a className="skip" href="#content">Агуулга руу алгасах</a>

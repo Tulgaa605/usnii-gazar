@@ -5,7 +5,8 @@ import { getSite } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Сав газрууд" };
 
-export default function BasinsPage() {
+export default async function BasinsPage() {
+  const site = await getSite();
   return (
     <>
       <section className="page-hero">
@@ -18,7 +19,7 @@ export default function BasinsPage() {
       </section>
       <section className="section">
         <div className="wrap">
-          <BasinExplorer basins={getSite().basins} />
+          <BasinExplorer basins={site.basins} />
         </div>
       </section>
     </>

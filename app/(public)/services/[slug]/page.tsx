@@ -8,12 +8,12 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return { title: getSite().services.find((item) => item.slug === slug)?.title ?? "Үйлчилгээ" };
+  return { title: (await getSite()).services.find((item) => item.slug === slug)?.title ?? "Үйлчилгээ" };
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const site = getSite();
+  const site = await getSite();
   const item = site.services.find((row) => row.slug === slug);
   if (!item) notFound();
   return (

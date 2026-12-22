@@ -9,12 +9,12 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (slug === "surgalt") return { title: "Сургалт" };
-  return { title: getSite().customPages.find((item) => item.slug === slug)?.title ?? "Хуудас" };
+  return { title: (await getSite()).customPages.find((item) => item.slug === slug)?.title ?? "Хуудас" };
 }
 
 export default async function CustomPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const site = getSite();
+  const site = await getSite();
   if (slug === "surgalt") {
     const items = site.trainings ?? [];
     return (
