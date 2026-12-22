@@ -39,8 +39,19 @@ function TextField({ label, value, onChange, area, rows = 4 }: { label: string; 
   );
 }
 
-function ImageField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+function ImageField({ label, value, onChange, minWidth, preview }: { label: string; value: string; onChange: (value: string) => void; minWidth?: number; preview?: "hero" }) {
   const [busy, setBusy] = useState(false);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    if (!value) {
+      setSize(null);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => setSize({ w: img.naturalWidth, h: img.naturalHeight });
+    img.onerror = () => setSize(null);
+    img.src = value;
+  }, [value]);
   async function onFile(file?: File) {
     if (!file) return;
     setBusy(true);
@@ -55,13 +66,16 @@ function ImageField({ label, value, onChange }: { label: string; value: string; 
     }
     onChange(data.url);
   }
+  const tooSmall = Boolean(minWidth && size && size.w < minWidth);
   return (
     <label className="a-field">
       <span>{label}</span>
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder="/art/river.svg эсвэл /uploads/..." />
       <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => onFile(e.target.files?.[0])} />
       {busy && <em>Оруулж байна…</em>}
-      {value && <img className="thumb" alt="" src={value} />}
+      {value && <img className={preview === "hero" ? "thumb hero-preview" : "thumb"} alt="" src={value} />}
+      {size && <em className="img-meta">{size.w}×{size.h} px</em>}
+      {tooSmall && <em className="img-warn">Энэ зураг жижиг тул нүүрэнд бүдэг харагдана. 1920px-ээс өргөн эх зураг оруулна уу.</em>}
     </label>
   );
 }
@@ -268,7 +282,7 @@ function SettingsEditor({ site, update }: { site: SiteData; update: (recipe: (cu
         <TextField label="Нүүрний гарчиг" value={s.heroTitle} onChange={(value) => set("heroTitle", value)} />
         <TextField label="Онцлох үг" value={s.heroAccent} onChange={(value) => set("heroAccent", value)} />
         <TextField label="Нүүрний тайлбар" value={s.heroLead} onChange={(value) => set("heroLead", value)} area />
-        <ImageField label="Нүүрний зураг (хоосон бол зурагт дүрс гарна)" value={s.heroImage} onChange={(value) => set("heroImage", value)} />
+        <ImageField label="Нүүрний том зураг (хоосон бол үндсэн зураг гарна)" value={s.heroBackground} onChange={(value) => set("heroBackground", value)} minWidth={1600} preview="hero" />
       </div>
       <div className="editor-form">
         <TextField label="Үндсэн товч" value={s.primaryCta} onChange={(value) => set("primaryCta", value)} />

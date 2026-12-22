@@ -34,6 +34,21 @@ export function RichText({ text }: { text: string }) {
       {blocks.map((block, i) => {
         const lines = block.split("\n").map((line) => line.trim()).filter(Boolean);
         if (lines.length === 1 && lines[0].startsWith("## ")) return <h3 key={i}>{lines[0].slice(3)}</h3>;
+        if (lines.length === 1 && lines[0].length < 90 && lines[0] === lines[0].toLocaleUpperCase("mn-MN") && /[A-ZА-ЯЁӨҮ]/.test(lines[0]) && !/^\d/.test(lines[0])) {
+          return <h3 key={i}>{lines[0]}</h3>;
+        }
+        if (lines[0]?.startsWith("## ") && lines.slice(1).every((line) => line.startsWith("- "))) {
+          return (
+            <div key={i}>
+              <h3>{lines[0].slice(3)}</h3>
+              <ul>
+                {lines.slice(1).map((line, j) => (
+                  <li key={j}>{inline(line.slice(2))}</li>
+                ))}
+              </ul>
+            </div>
+          );
+        }
         const listAt = lines.findIndex((line) => line.startsWith("- "));
         if (listAt >= 0 && lines.slice(listAt).every((line) => line.startsWith("- "))) {
           return (

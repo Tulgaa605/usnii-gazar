@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { BasinExplorer } from "@/components/BasinExplorer";
+import { InnerFrame } from "@/components/InnerFrame";
 import { getSite } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -8,20 +8,8 @@ export const metadata = { title: "Сав газрууд" };
 export default async function BasinsPage() {
   const site = await getSite();
   return (
-    <>
-      <section className="page-hero">
-        <div className="orb" />
-        <div className="wrap page-hero-inner">
-          <nav className="crumb"><Link href="/">Нүүр</Link><span>/</span><span>Сав газар</span></nav>
-          <p className="kicker">Сав газрын захиргаа</p>
-          <h1>Монгол орны усны сав газрууд</h1>
-        </div>
-      </section>
-      <section className="section">
-        <div className="wrap">
-          <BasinExplorer basins={site.basins} />
-        </div>
-      </section>
-    </>
+    <InnerFrame path="/basins" kicker="Сав газрын захиргаа" title="Монгол орны усны сав газрууд" article={false} nav={false}>
+      <BasinExplorer basins={site.basins} />
+    </InnerFrame>
   );
 }

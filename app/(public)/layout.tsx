@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { NavProgress } from "@/components/NavProgress";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { getSite } from "@/lib/store";
 
@@ -10,13 +11,14 @@ export default async function PublicLayout({ children }: { children: React.React
   const site = await getSite();
   return (
     <>
+      <NavProgress />
       <a className="skip" href="#content">Агуулга руу алгасах</a>
       <div className="topbar">
         <div className="wrap topbar-inner">
           <span className="topbar-links">
-            <Link href="/">Эхлэл</Link>
-            <Link href="/contact">Санал хүсэлт</Link>
-            <Link href="/contact">Холбоо барих</Link>
+            <Link href="/" prefetch>Эхлэл</Link>
+            <Link href="/contact" prefetch>Санал хүсэлт</Link>
+            <Link href="/contact" prefetch>Холбоо барих</Link>
           </span>
           <span>{site.settings.hours}</span>
           <span>{site.settings.phone}</span>

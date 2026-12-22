@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { InnerFrame } from "@/components/InnerFrame";
 import { RichText } from "@/components/RichText";
 import { SafeImage } from "@/components/SafeImage";
-import { formatDate } from "@/lib/format";
+import { formatDate, isPhoto } from "@/lib/format";
 import { getSite } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -18,27 +19,15 @@ export default async function NewsArticle({ params }: { params: Promise<{ slug: 
   const item = site.news.find((row) => row.slug === slug);
   if (!item) notFound();
   const more = site.news.filter((row) => row.id !== item.id).slice(0, 3);
+  const photo = item.image && isPhoto(item.image) ? item.image : "";
   return (
-    <>
-      <section className="page-hero">
-        <div className="orb" />
-        <div className="wrap page-hero-inner">
-          <nav className="crumb"><Link href="/">Нүүр</Link><span>/</span><Link href="/news">Мэдээ</Link></nav>
-          <p className="kicker">{item.category}</p>
-          <h1>{item.title}</h1>
-          <p className="date">{formatDate(item.date)}</p>
-        </div>
-      </section>
-      <section className="section">
-        <div className="wrap split">
-          <div>
-            <p className="lead">{item.excerpt}</p>
-            <RichText text={item.body} />
-            <Link className="btn line" href="/news">Бүх мэдээ</Link>
-          </div>
-          <SafeImage src={item.image} alt="" />
-        </div>
-        <div className="wrap cards" style={{ marginTop: 28 }}>
+    <InnerFrame path={`/news/${slug}`} kicker={item.category} title={item.title} titleClass="article-title" meta={formatDate(item.date)}>
+      {photo ? <SafeImage src={photo} alt="" className="page-photo" /> : null}
+      <p className="lead">{item.excerpt}</p>
+      <RichText text={item.body} />
+      <Link className="btn line" href="/news">Бүх мэдээ</Link>
+      {more.length > 0 && (
+        <div className="cards page-highlights">
           {more.map((row) => (
             <Link className="card" key={row.id} href={`/news/${row.slug}`}>
               <span className="tag">{row.category}</span>
@@ -47,7 +36,7 @@ export default async function NewsArticle({ params }: { params: Promise<{ slug: 
             </Link>
           ))}
         </div>
-      </section>
-    </>
+      )}
+    </InnerFrame>
   );
 }

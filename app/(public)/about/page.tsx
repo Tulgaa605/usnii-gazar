@@ -5,5 +5,5 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Бидний тухай" };
 
 export default async function AboutPage() {
-  return <PageView page={(await getSite()).pages.about} />;
+  return <PageView page={(await getSite()).pages.about} path="/about" />;
 }

@@ -7,8 +7,12 @@ if (!/^[A-Za-z0-9_]+$/.test(database)) {
   throw new Error("MYSQL_DATABASE нэр буруу байна.");
 }
 
-let pool: Pool | null = null;
-let ready: Promise<void> | null = null;
+type DbGlobal = typeof globalThis & {
+  ugPool?: Pool | null;
+  ugReady?: Promise<void> | null;
+};
+
+const dbGlobal = globalThis as DbGlobal;
 
 function hostName() {
   return process.env.MYSQL_HOST || "127.0.0.1";
@@ -43,8 +47,19 @@ function config(withDatabase: boolean) {
 }
 
 export function getPool() {
-  if (!pool) pool = mysql.createPool(config(true));
-  return pool;
+  if (!dbGlobal.ugPool) dbGlobal.ugPool = mysql.createPool(config(true));
+  return dbGlobal.ugPool;
+}
+
+async function closePool() {
+  const current = dbGlobal.ugPool ?? null;
+  dbGlobal.ugPool = null;
+  if (!current) return;
+  try {
+    await current.end();
+  } catch {
+    // Pool may already be closed after a failed connect.
+  }
 }
 
 async function exec(sql: string, params: unknown[] = []) {
@@ -186,23 +201,23 @@ function isMissingDatabase(error: unknown) {
 }
 
 export async function ensureDb() {
-  if (!ready) {
-    ready = (async () => {
+  if (!dbGlobal.ugReady) {
+    dbGlobal.ugReady = (async () => {
       try {
         await createTables();
       } catch (error) {
         if (!isMissingDatabase(error)) throw error;
         await createDatabase();
-        pool = null;
+        await closePool();
         await createTables();
       }
-    })().catch((error) => {
-      ready = null;
-      pool = null;
+    })().catch(async (error) => {
+      dbGlobal.ugReady = null;
+      await closePool();
       throw error;
     });
   }
-  await ready;
+  await dbGlobal.ugReady;
 }
 
 export async function query<T extends RowDataPacket[]>(sql: string, params: unknown[] = []) {

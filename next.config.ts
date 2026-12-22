@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: path.resolve(process.cwd()),
   serverExternalPackages: ["mysql2"],
+  staleTimes: {
+    dynamic: 30,
+    static: 180,
+  },
 };
 
 export default nextConfig;

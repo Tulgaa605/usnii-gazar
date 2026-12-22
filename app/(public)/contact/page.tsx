@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
+import { InnerFrame } from "@/components/InnerFrame";
 import { getSite } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -12,25 +12,15 @@ export default async function ContactPage() {
   const bbox = `${lng - 0.04}%2C${lat - 0.025}%2C${lng + 0.04}%2C${lat + 0.025}`;
   const map = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lng}`;
   return (
-    <>
-      <section className="page-hero">
-        <div className="orb" />
-        <div className="wrap page-hero-inner">
-          <nav className="crumb"><Link href="/">Нүүр</Link><span>/</span><span>Холбоо барих</span></nav>
-          <p className="kicker">Холбоо</p>
-          <h1>Бидэнтэй холбогдоорой</h1>
+    <InnerFrame path="/contact" kicker="Холбоо" title="Бидэнтэй холбогдоорой" article={false}>
+      <div className="split">
+        <div className="page-article">
+          <p className="lead">{settings.address}</p>
+          <p>Утас: {settings.phone}<br />И-мэйл: {settings.email}<br />Цаг: {settings.hours}<br />{settings.lunch}</p>
+          <ContactForm />
         </div>
-      </section>
-      <section className="section">
-        <div className="wrap split">
-          <div>
-            <p className="lead">{settings.address}</p>
-            <p>Утас: {settings.phone}<br />И-мэйл: {settings.email}<br />Цаг: {settings.hours}<br />{settings.lunch}</p>
-            <ContactForm />
-          </div>
-          <iframe className="map-frame" title="Байршил" src={map} />
-        </div>
-      </section>
-    </>
+        <iframe className="map-frame" title="Байршил" src={map} />
+      </div>
+    </InnerFrame>
   );
 }

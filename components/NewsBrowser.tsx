@@ -26,7 +26,7 @@ export function NewsBrowser({ items }: { items: NewsItem[] }) {
       </div>
       <div className="services-grid">
         {shown.map((item) => (
-          <Link className="news-card" key={item.id} href={`/news/${item.slug}`}>
+          <Link className="news-card" key={item.id} href={`/news/${item.slug}`} prefetch>
             <SafeImage src={item.image} alt="" />
             <div className="detail-meta"><span className="tag">{item.category}</span><span className="date">{formatDate(item.date)}</span></div>
             <h3>{item.title}</h3>

@@ -17,6 +17,10 @@ const SELECTOR = [
   ".gallery-grid > figure",
   ".cta-band",
   ".split > *",
+  ".page-article",
+  ".page-main",
+  ".section-nav",
+  ".statement-card",
   ".vacancy",
   ".filters",
 ].join(",");
@@ -25,10 +29,11 @@ function hydrated(node: Element) {
   return Object.keys(node).some((key) => key.startsWith("__reactFiber$"));
 }
 
-function contentHydrated(main: HTMLElement) {
-  const node = main.querySelector("h1, h2, a, p") ?? main.firstElementChild;
-  if (!node) return false;
-  return hydrated(node);
+function pageReady(main: HTMLElement) {
+  if (main.querySelector(".loading-screen")) return false;
+  const probe = main.querySelector("h1, h2, .page-hero, .section, .page-hero-inner");
+  if (!probe || !hydrated(probe)) return false;
+  return [...main.querySelectorAll(SELECTOR)].every(hydrated);
 }
 
 export function ScrollReveal() {
@@ -53,21 +58,29 @@ export function ScrollReveal() {
         (entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
-            const tall = entry.boundingClientRect.height > window.innerHeight * 0.85;
-            if (!tall && entry.intersectionRatio < 0.08) return;
             entry.target.classList.add("in");
             io?.unobserve(entry.target);
           });
         },
-        { threshold: [0, 0.08, 0.12], rootMargin: "0px 0px -4% 0px" },
+        { threshold: 0, rootMargin: "80px 0px 80px 0px" },
       );
+
+      const show = (node: HTMLElement) => {
+        node.classList.add("in");
+        io?.unobserve(node);
+      };
+
+      const inView = (node: HTMLElement) => {
+        const rect = node.getBoundingClientRect();
+        return rect.bottom > 0 && rect.top < window.innerHeight;
+      };
 
       const arm = (node: HTMLElement) => {
         if (cancelled || seen.has(node) || pending.has(node) || node.closest(".hero")) return;
-        if (node.classList.contains("reveal") || node.parentElement?.closest(".reveal")) return;
+        if (node.classList.contains("in") || node.parentElement?.closest(".reveal.in")) return;
         if (!hydrated(node)) {
           pending.add(node);
-          requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => {
             pending.delete(node);
             arm(node);
           });
@@ -75,13 +88,15 @@ export function ScrollReveal() {
         }
         seen.add(node);
         const parent = node.parentElement;
-        node.classList.add("reveal");
-        if (parent) {
-          const index = [...parent.children].filter((child) => child.classList.contains("reveal")).indexOf(node);
-          node.style.transitionDelay = `${Math.min(Math.max(index, 0), 7) * 70}ms`;
+        if (!node.classList.contains("reveal")) {
+          node.classList.add("reveal");
+          if (parent) {
+            const index = [...parent.children].filter((child) => child.classList.contains("reveal")).indexOf(node);
+            node.style.transitionDelay = `${Math.min(Math.max(index, 0), 7) * 70}ms`;
+          }
         }
-        if (reduced) {
-          node.classList.add("in");
+        if (reduced || inView(node)) {
+          show(node);
           return;
         }
         io?.observe(node);
@@ -105,11 +120,18 @@ export function ScrollReveal() {
 
     const wait = () => {
       if (cancelled) return;
-      if (contentHydrated(main)) {
-        start();
+      if (!pageReady(main)) {
+        frame = requestAnimationFrame(wait);
         return;
       }
-      frame = requestAnimationFrame(wait);
+      frame = requestAnimationFrame(() => {
+        if (cancelled) return;
+        if (!pageReady(main)) {
+          wait();
+          return;
+        }
+        start();
+      });
     };
 
     frame = requestAnimationFrame(wait);
@@ -119,6 +141,7 @@ export function ScrollReveal() {
       cancelAnimationFrame(frame);
       io?.disconnect();
       mo?.disconnect();
+      main.querySelectorAll<HTMLElement>(".reveal:not(.in)").forEach((node) => node.classList.add("in"));
     };
   }, [pathname]);
 

@@ -189,23 +189,37 @@ async function ensureSite() {
   return data;
 }
 
-export const getSite = cache(async (): Promise<SiteData> => {
+let memory: { data: SiteData; at: number } | null = null;
+const CACHE_MS = 8000;
+
+export function clearSiteCache() {
+  memory = null;
+}
+
+async function loadSite(): Promise<SiteData> {
+  if (memory && Date.now() - memory.at < CACHE_MS) return memory.data;
   try {
-    return await ensureSite();
+    const data = await ensureSite();
+    memory = { data, at: Date.now() };
+    return data;
   } catch (error) {
     console.error("MySQL уншиж чадсангүй, үндсэн агуулгыг харуулна.", error);
     return structuredClone(seed);
   }
-});
+}
+
+export const getSite = cache(loadSite);
 
 export async function saveSite(data: SiteData) {
   if (!isSite(data)) throw new Error("Өгөгдлийн бүтэц дутуу");
   if (!Array.isArray(data.trainings)) data.trainings = [];
   await withTransaction((conn) => writeSite(conn, data));
+  clearSiteCache();
 }
 
 export async function resetSite() {
   const data = structuredClone(seed);
   await withTransaction((conn) => writeSite(conn, data));
+  clearSiteCache();
   return data;
 }

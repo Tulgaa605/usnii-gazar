@@ -16,7 +16,7 @@ function ItemLink({ href, className, children, onClick }: { href: string; classN
     );
   }
   return (
-    <Link className={className} href={href} onClick={onClick}>
+    <Link className={className} href={href} prefetch onClick={onClick}>
       {children}
     </Link>
   );
@@ -43,14 +43,39 @@ function fitDropdowns(root: HTMLElement | null) {
 export function Header({ menus, settings }: { menus: MenuItem[]; settings: Settings }) {
   const path = usePathname();
   const headerRef = useRef<HTMLElement>(null);
+  const lockedMenu = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState<string[]>([]);
+  const [dismissed, setDismissed] = useState(false);
   const [progress, setProgress] = useState(0);
   const visible = menus.filter((item) => item.visible);
+
+  const closeMenus = () => {
+    const hovered = headerRef.current?.querySelector<HTMLElement>(".nav-item:hover");
+    lockedMenu.current = hovered?.dataset.menuId ?? null;
+    setOpen(false);
+    setOpened([]);
+    setDismissed(true);
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  };
+
+  const unlockMenus = () => {
+    lockedMenu.current = null;
+    setDismissed(false);
+  };
 
   useEffect(() => {
     setOpen(false);
     setOpened([]);
+    const nav = headerRef.current?.querySelector(".nav");
+    if (nav?.matches(":hover")) {
+      const hovered = nav.querySelector<HTMLElement>(".nav-item:hover");
+      lockedMenu.current = hovered?.dataset.menuId ?? lockedMenu.current;
+      setDismissed(true);
+    } else {
+      lockedMenu.current = null;
+      setDismissed(false);
+    }
   }, [path]);
 
   useEffect(() => {
@@ -87,11 +112,11 @@ export function Header({ menus, settings }: { menus: MenuItem[]; settings: Setti
     const kids = visibleKids(item);
     return (
       <div className={`drop-item ${opened.includes(item.id) ? "open" : ""}`} key={item.id}>
-        <ItemLink href={item.href} className={active(item.href) ? "active" : ""}>
+        <ItemLink href={item.href} className={active(item.href) ? "active" : ""} onClick={closeMenus}>
           {item.label}
         </ItemLink>
         {kids.length > 0 && (
-          <button className="chev" aria-label={`${item.label} дэд цэс`} onClick={() => toggle(item.id)}>
+          <button className="chev" aria-label={`${item.label} дэд цэс`} onClick={() => { unlockMenus(); toggle(item.id); }}>
             ▾
           </button>
         )}
@@ -101,25 +126,34 @@ export function Header({ menus, settings }: { menus: MenuItem[]; settings: Setti
   });
 
   return (
-    <header ref={headerRef} className={`header ${open ? "open" : ""}`}>
+    <header ref={headerRef} className={`header ${open ? "open" : ""} ${dismissed ? "dismissed" : ""}`}>
       <div className="progress" style={{ width: `${progress * 100}%` }} />
       <div className="wrap header-inner">
-        <Link href="/" aria-label="Нүүр хуудас">
+        <Link href="/" prefetch aria-label="Нүүр хуудас" onClick={closeMenus}>
           <Logo />
         </Link>
-        <button className="burger" aria-expanded={open} aria-label="Цэс" onClick={() => setOpen((v) => !v)}>
+        <button className="burger" aria-expanded={open} aria-label="Цэс" onClick={() => { unlockMenus(); setOpen((v) => !v); }}>
           Цэс
         </button>
-        <nav className="nav" aria-label="Үндсэн цэс">
+        <nav
+          className="nav"
+          aria-label="Үндсэн цэс"
+          onMouseLeave={unlockMenus}
+          onMouseOver={(event) => {
+            if (!dismissed || !lockedMenu.current) return;
+            const item = (event.target as HTMLElement).closest<HTMLElement>(".nav-item");
+            if (item?.dataset.menuId && item.dataset.menuId !== lockedMenu.current) unlockMenus();
+          }}
+        >
           {visible.map((item) => {
             const kids = visibleKids(item);
             return (
-              <div className={`nav-item ${opened.includes(item.id) ? "open" : ""}`} key={item.id}>
-                <ItemLink href={item.href} className={`nav-link ${active(item.href) ? "active" : ""}`}>
+              <div className={`nav-item ${opened.includes(item.id) ? "open" : ""}`} data-menu-id={item.id} key={item.id}>
+                <ItemLink href={item.href} className={`nav-link ${active(item.href) ? "active" : ""}`} onClick={closeMenus}>
                   {item.label}
                 </ItemLink>
                 {kids.length > 0 && (
-                  <button className="chev" aria-label={`${item.label} дэд цэс`} onClick={() => toggle(item.id)}>
+                  <button className="chev" aria-label={`${item.label} дэд цэс`} onClick={() => { unlockMenus(); toggle(item.id); }}>
                     ▾
                   </button>
                 )}
@@ -128,7 +162,7 @@ export function Header({ menus, settings }: { menus: MenuItem[]; settings: Setti
             );
           })}
         </nav>
-        <ItemLink href="/contact" className="header-cta">
+        <ItemLink href="/contact" className="header-cta" onClick={closeMenus}>
           {settings.email ? "Хүсэлт илгээх" : "Холбоо барих"}
         </ItemLink>
       </div>
