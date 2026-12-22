@@ -20,6 +20,7 @@ export function getSite(): SiteData {
     }
     const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
     if (!isSite(parsed)) return structuredClone(seed);
+    if (!Array.isArray(parsed.trainings)) parsed.trainings = structuredClone(seed.trainings);
     return parsed;
   } catch {
     return structuredClone(seed);

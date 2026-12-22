@@ -20,12 +20,12 @@ export function PageView({ page, quote = false, children }: { page: PageContent;
         </div>
       </section>
       <section className="section">
-        <div className="wrap split">
+        <div className={page.image ? "wrap split" : "wrap"}>
           <div className="prose">
-            {quote ? <blockquote className="quote">{page.lead}</blockquote> : <p className="lead">{page.lead}</p>}
+            {quote ? <blockquote className="quote">{page.lead}</blockquote> : page.lead ? <p className="lead">{page.lead}</p> : null}
             <RichText text={page.body} />
           </div>
-          <SafeImage src={page.image} alt={page.title} />
+          {page.image ? <SafeImage src={page.image} alt={page.title} /> : null}
         </div>
         {page.highlights.length > 0 && (
           <div className="wrap cards" style={{ marginTop: 28 }}>

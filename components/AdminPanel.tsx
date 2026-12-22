@@ -9,6 +9,7 @@ const tabs = [
   ["settings", "Тохиргоо"],
   ["menus", "Цэс"],
   ["news", "Мэдээ"],
+  ["trainings", "Сургалт"],
   ["services", "Үйлчилгээ"],
   ["basins", "Сав газар"],
   ["vacancies", "Сул орон тоо"],
@@ -154,7 +155,7 @@ export function AdminPanel() {
 
   async function save() {
     if (!site) return;
-    const slugs = [...site.news.map((item) => item.slug), ...site.services.map((item) => item.slug), ...site.basins.map((item) => item.slug), ...site.customPages.map((item) => item.slug)];
+    const slugs = [...site.news.map((item) => item.slug), ...(site.trainings ?? []).map((item) => item.slug), ...site.services.map((item) => item.slug), ...site.basins.map((item) => item.slug), ...site.customPages.map((item) => item.slug)];
     if (new Set(slugs).size !== slugs.length) {
       setToast("Давхардсан холбоос байна. Slug-уудыг ялгаатай болгоно уу.");
       return;
@@ -242,6 +243,7 @@ export function AdminPanel() {
         {tab === "settings" && <SettingsEditor site={site} update={update} />}
         {tab === "menus" && <MenusEditor site={site} selected={selected} setSelected={setSelected} update={update} />}
         {tab === "news" && <NewsEditor site={site} selected={selected} setSelected={setSelected} update={update} />}
+        {tab === "trainings" && <TrainingEditor site={site} selected={selected} setSelected={setSelected} update={update} />}
         {tab === "services" && <ServicesEditor site={site} selected={selected} setSelected={setSelected} update={update} />}
         {tab === "basins" && <BasinsEditor site={site} selected={selected} setSelected={setSelected} update={update} />}
         {tab === "vacancies" && <VacancyEditor site={site} selected={selected} setSelected={setSelected} update={update} />}
@@ -358,17 +360,7 @@ function MenusEditor({ site, selected, setSelected, update }: EditorProps) {
           <TextField label="Холбоос" value={menu.href} onChange={(value) => patchMenu(update, menu.id, { href: value })} />
           <label className="check"><input type="checkbox" checked={menu.visible} onChange={(e) => patchMenu(update, menu.id, { visible: e.target.checked })} /> Харагдана</label>
           <strong>Дэд цэс</strong>
-          {menu.children.map((child, index) => (
-            <div key={child.id} className="form-row">
-              <input value={child.label} onChange={(e) => patchChild(update, menu.id, index, { label: e.target.value })} />
-              <input value={child.href} onChange={(e) => patchChild(update, menu.id, index, { href: e.target.value })} />
-              <button type="button" className="danger" onClick={() => update((current) => ({ ...current, menus: current.menus.map((row) => row.id === menu.id ? { ...row, children: row.children.filter((_, i) => i !== index) } : row) }))}>Хасах</button>
-            </div>
-          ))}
-          <button type="button" className="mini" onClick={() => update((current) => ({
-            ...current,
-            menus: current.menus.map((row) => row.id === menu.id ? { ...row, children: [...row.children, { id: uid("sub"), label: "Дэд цэс", href: "/", visible: true }] } : row),
-          }))}>Дэд цэс нэмэх</button>
+          <ChildEditor items={menu.children} depth={0} onChange={(children) => patchMenu(update, menu.id, { children })} />
           <button type="button" className="danger" onClick={() => { update((current) => ({ ...current, menus: current.menus.filter((row) => row.id !== menu.id) })); setSelected(""); }}>Цэс устгах</button>
         </div>
       )}
@@ -379,11 +371,25 @@ function MenusEditor({ site, selected, setSelected, update }: EditorProps) {
 function patchMenu(update: EditorProps["update"], id: string, patch: Partial<MenuItem>) {
   update((current) => ({ ...current, menus: current.menus.map((row) => row.id === id ? { ...row, ...patch } : row) }));
 }
-function patchChild(update: EditorProps["update"], id: string, index: number, patch: Partial<MenuLink>) {
-  update((current) => ({
-    ...current,
-    menus: current.menus.map((row) => row.id === id ? { ...row, children: row.children.map((child, i) => i === index ? { ...child, ...patch } : child) } : row),
-  }));
+function ChildEditor({ items, depth, onChange }: { items: MenuLink[]; depth: number; onChange: (items: MenuLink[]) => void }) {
+  return (
+    <div style={{ display: "grid", gap: 8, marginLeft: depth ? 16 : 0 }}>
+      {items.map((child, index) => (
+        <div key={child.id} style={{ display: "grid", gap: 6 }}>
+          <div className="form-row">
+            <input value={child.label} onChange={(e) => onChange(items.map((row, i) => i === index ? { ...row, label: e.target.value } : row))} />
+            <input value={child.href} onChange={(e) => onChange(items.map((row, i) => i === index ? { ...row, href: e.target.value } : row))} />
+            <button type="button" className="danger" onClick={() => onChange(items.filter((_, i) => i !== index))}>Хасах</button>
+          </div>
+          <button type="button" className="mini" onClick={() => onChange(items.map((row, i) => i === index ? { ...row, children: [...(row.children ?? []), { id: uid("sub"), label: "Дэд цэс", href: "/", visible: true, children: [] }] } : row))}>Дотор нь цэс нэмэх</button>
+          {(child.children?.length ?? 0) > 0 && (
+            <ChildEditor items={child.children ?? []} depth={depth + 1} onChange={(children) => onChange(items.map((row, i) => i === index ? { ...row, children } : row))} />
+          )}
+        </div>
+      ))}
+      <button type="button" className="mini" onClick={() => onChange([...items, { id: uid("sub"), label: "Дэд цэс", href: "/", visible: true, children: [] }])}>Дэд цэс нэмэх</button>
+    </div>
+  );
 }
 
 type EditorProps = {
@@ -435,6 +441,48 @@ function NewsEditor({ site, selected, setSelected, update }: EditorProps) {
 }
 function patchNews(update: EditorProps["update"], id: string, patch: Partial<NewsItem>) {
   update((current) => ({ ...current, news: current.news.map((row) => row.id === id ? { ...row, ...patch } : row) }));
+}
+
+function TrainingEditor({ site, selected, setSelected, update }: EditorProps) {
+  const items = site.trainings ?? [];
+  const item = items.find((row) => row.id === selected);
+  return (
+    <div className="editor">
+      <ListPane addLabel="Сургалт нэмэх" onAdd={() => {
+        const created: NewsItem = {
+          id: uid("train"),
+          slug: uniqueSlug("shine-surgalt", items.map((row) => row.slug)),
+          title: "Шинэ сургалт",
+          date: "",
+          category: "Сургалт",
+          excerpt: "",
+          body: "",
+          image: "",
+          featured: false,
+        };
+        update((current) => ({ ...current, trainings: [created, ...(current.trainings ?? [])] }));
+        setSelected(created.id);
+      }}>
+        {items.map((row) => (
+          <button key={row.id} className={`item ${row.id === selected ? "on" : ""}`} onClick={() => setSelected(row.id)}>{row.title}</button>
+        ))}
+      </ListPane>
+      {item && (
+        <div className="editor-form">
+          <TextField label="Гарчиг" value={item.title} onChange={(value) => patchTraining(update, item.id, { title: value })} />
+          <TextField label="Холбоос (slug)" value={item.slug} onChange={(value) => patchTraining(update, item.id, { slug: value })} />
+          <TextField label="Товч" value={item.excerpt} onChange={(value) => patchTraining(update, item.id, { excerpt: value })} area />
+          <TextField label="Агуулга. Хоосон мөрөөр догол мөр, ## гарчиг, - жагсаалт" value={item.body} onChange={(value) => patchTraining(update, item.id, { body: value })} area rows={12} />
+          <ImageField label="Зураг" value={item.image} onChange={(value) => patchTraining(update, item.id, { image: value })} />
+          <p className="note">Хадгалсны дараа /training/{item.slug} хаягаар нээгдэнэ.</p>
+          <button type="button" className="danger" onClick={() => { update((current) => ({ ...current, trainings: (current.trainings ?? []).filter((row) => row.id !== item.id) })); setSelected(""); }}>Устгах</button>
+        </div>
+      )}
+    </div>
+  );
+}
+function patchTraining(update: EditorProps["update"], id: string, patch: Partial<NewsItem>) {
+  update((current) => ({ ...current, trainings: (current.trainings ?? []).map((row) => row.id === id ? { ...row, ...patch } : row) }));
 }
 
 function ServicesEditor({ site, selected, setSelected, update }: EditorProps) {

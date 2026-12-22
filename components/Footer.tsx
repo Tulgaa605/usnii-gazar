@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
-import type { SiteData } from "@/lib/types";
+import type { MenuLink, SiteData } from "@/lib/types";
+
+function firstHref(item: MenuLink): string {
+  if (item.href && item.href !== "#") return item.href;
+  for (const child of item.children ?? []) {
+    if (!child.visible) continue;
+    const href = firstHref(child);
+    if (href !== "#") return href;
+  }
+  return "/";
+}
 
 export function Footer({ site }: { site: SiteData }) {
   const { settings, menus, services } = site;
@@ -22,9 +32,12 @@ export function Footer({ site }: { site: SiteData }) {
         </div>
         <div>
           <h3>Цэс</h3>
-          {menus.filter((item) => item.visible).map((item) => (
-            <Link key={item.id} href={item.href}>{item.label}</Link>
-          ))}
+          {menus.filter((item) => item.visible).map((item) => {
+            const href = firstHref(item);
+            return href.startsWith("http")
+              ? <a key={item.id} href={href} target="_blank" rel="noreferrer">{item.label}</a>
+              : <Link key={item.id} href={href}>{item.label}</Link>;
+          })}
         </div>
         <div>
           <h3>Үйлчилгээ</h3>

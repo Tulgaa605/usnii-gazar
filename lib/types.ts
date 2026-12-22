@@ -3,6 +3,7 @@ export type MenuLink = {
   label: string;
   href: string;
   visible: boolean;
+  children?: MenuLink[];
 };
 
 export type MenuItem = MenuLink & {
@@ -112,6 +113,7 @@ export type SiteData = {
   stats: Stat[];
   menus: MenuItem[];
   news: NewsItem[];
+  trainings: NewsItem[];
   services: ServiceItem[];
   basins: Basin[];
   vacancies: Vacancy[];

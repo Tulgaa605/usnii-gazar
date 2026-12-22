@@ -13,8 +13,8 @@ export default function ServicesPage() {
         <div className="orb" />
         <div className="wrap page-hero-inner">
           <nav className="crumb"><Link href="/">Нүүр</Link><span>/</span><span>Үйлчилгээ</span></nav>
-          <p className="kicker">Төрийн үйлчилгээ</p>
-          <h1>Дүгнэлт, зөвшөөрөл</h1>
+          <p className="kicker">Үйлчилгээ</p>
+          <h1>Үйл ажиллагаа</h1>
         </div>
       </section>
       <section className="section">

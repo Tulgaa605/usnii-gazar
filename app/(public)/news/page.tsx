@@ -12,8 +12,8 @@ export default function NewsPage() {
         <div className="orb" />
         <div className="wrap page-hero-inner">
           <nav className="crumb"><Link href="/">Нүүр</Link><span>/</span><span>Мэдээ</span></nav>
-          <p className="kicker">Мэдээ, арга хэмжээ</p>
-          <h1>Цаг үеийн мэдээлэл</h1>
+          <p className="kicker">Мэдээ мэдээлэл</p>
+          <h1>Цаг үеийн мэдээ, хөтөлбөр арга хэмжээ</h1>
         </div>
       </section>
       <section className="section">
